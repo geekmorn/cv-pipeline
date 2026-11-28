@@ -9,21 +9,19 @@ import {
 
 import type { CvDesign, CvDocument } from "@/domain/cv"
 
-export const CV_KINDS = ["master", "variant"] as const
-export type CvKind = (typeof CV_KINDS)[number]
-
 export const cvs = sqliteTable(
   "cvs",
   {
     id: text("id").primaryKey(),
     title: text("title").notNull(),
-    /** master = a base CV (made from scratch or imported); variant = derived from another CV */
-    kind: text("kind", { enum: CV_KINDS }).notNull().default("master"),
-    /** The CV this one was copied from; kept as a reference only */
+    /**
+     * Set = a CV tailored for a job, made from this base CV (always a base,
+     * never another tailored CV). Content is a copy; nothing is synced.
+     */
     parentId: text("parent_id").references((): AnySQLiteColumn => cvs.id, {
       onDelete: "set null",
     }),
-    /** Free-form note, e.g. the job a variant targets */
+    /** Tailored CVs: the job / company it targets. Base CVs: a free note */
     note: text("note").notNull().default(""),
     data: text("data", { mode: "json" }).$type<CvDocument>().notNull(),
     design: text("design", { mode: "json" }).$type<CvDesign>().notNull(),

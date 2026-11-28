@@ -23,9 +23,9 @@ import { toast } from "sonner"
 
 import type { CvDesign, CvDocument } from "@/domain/cv"
 import { downloadExport, type ExportFormat } from "@/features/download"
+import { TailorDialog } from "@/features/tailor-dialog"
 import { cn } from "@/lib/cn"
 import { deleteCv, duplicateCv, updateCvMeta } from "@/server/cv/actions"
-import type { CvKind } from "@/server/db/schema"
 import { Badge } from "@/ui/badge"
 import { Button } from "@/ui/button"
 import {
@@ -47,13 +47,13 @@ import { type SaveStatus, useCvEditor } from "./use-cv-editor"
 export type EditorCv = {
   id: string
   title: string
-  kind: CvKind
   note: string
   data: CvDocument
   design: CvDesign
   sourceName: string | null
   sourceText: string | null
   updatedAt: number
+  /** Set for a CV tailored for a job: the base CV it was made from */
   parent: { id: string; title: string } | null
 }
 
@@ -164,15 +164,13 @@ function Toolbar({
   const [title, setTitle] = useState(cv.title)
   const [note, setNote] = useState(cv.note)
   const [pending, startTransition] = useTransition()
+  const [tailoring, setTailoring] = useState(false)
 
-  const saveMeta = (
-    patch: Partial<{ title: string; note: string; kind: CvKind }>,
-  ) =>
+  const saveMeta = (patch: Partial<{ title: string; note: string }>) =>
     startTransition(async () => {
       const result = await updateCvMeta(cv.id, {
         title: patch.title ?? title,
         note: patch.note ?? note,
-        kind: patch.kind ?? cv.kind,
       })
       if (!result.ok) toast.error(result.error)
     })
@@ -204,16 +202,20 @@ function Toolbar({
           event.key === "Enter" && event.currentTarget.blur()
         }
       />
-      <Badge variant={cv.kind === "master" ? "default" : "secondary"}>
-        {cv.kind}
-      </Badge>
       {cv.parent && (
-        <Link
-          href={`/cv/${cv.parent.id}`}
-          className="hidden items-center gap-1 text-xs text-muted-foreground hover:text-foreground sm:flex"
-        >
-          <GitBranchIcon className="size-3" /> {cv.parent.title}
-        </Link>
+        <span className="hidden min-w-0 items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+          <Badge variant="secondary" className="max-w-56 truncate" title={note}>
+            <GitBranchIcon className="size-3" />
+            {note || "Tailored"}
+          </Badge>
+          from
+          <Link
+            href={`/cv/${cv.parent.id}`}
+            className="truncate underline-offset-2 hover:text-foreground hover:underline"
+          >
+            {cv.parent.title}
+          </Link>
+        </span>
       )}
       <SaveIndicator status={status} />
       <div className="flex">
@@ -278,35 +280,18 @@ function Toolbar({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72">
-          <DropdownMenuItem
-            onSelect={() =>
-              navigateAction(() =>
-                duplicateCv(cv.id, {
-                  asVariant: true,
-                  title: `${title} — variant`,
-                }),
-              )
-            }
-          >
-            <GitBranchIcon /> New variant from this CV
+          <DropdownMenuItem onSelect={() => setTailoring(true)}>
+            <GitBranchIcon /> Tailor for a job…
           </DropdownMenuItem>
           <DropdownMenuItem
-            onSelect={() =>
-              navigateAction(() => duplicateCv(cv.id, { asVariant: false }))
-            }
+            onSelect={() => navigateAction(() => duplicateCv(cv.id))}
           >
             <CopyIcon /> Duplicate
           </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() =>
-              saveMeta({ kind: cv.kind === "master" ? "variant" : "master" })
-            }
-          >
-            <GitBranchIcon /> Mark as{" "}
-            {cv.kind === "master" ? "variant" : "master"}
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuLabel>Note (e.g. target job)</DropdownMenuLabel>
+          <DropdownMenuLabel>
+            {cv.parent ? "Tailored for (job, company)" : "Note"}
+          </DropdownMenuLabel>
           <div
             className="px-2 pb-2"
             onKeyDown={(event) => event.stopPropagation()}
@@ -331,6 +316,13 @@ function Toolbar({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <TailorDialog
+        source={{ id: cv.id, title }}
+        baseTitle={cv.parent?.title ?? title}
+        open={tailoring}
+        onOpenChange={setTailoring}
+        beforeSubmit={editor.flush}
+      />
     </div>
   )
 }

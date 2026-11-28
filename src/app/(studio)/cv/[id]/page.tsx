@@ -28,7 +28,6 @@ export default async function CvPage({ params }: Props) {
       cv={{
         id: cv.id,
         title: cv.title,
-        kind: cv.kind,
         note: cv.note,
         data: cv.data,
         design: cv.design,

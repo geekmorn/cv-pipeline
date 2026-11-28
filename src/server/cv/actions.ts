@@ -40,7 +40,7 @@ export async function createBlankCv(formData: FormData) {
 export type ImportState = { error?: string } | undefined
 
 /**
- * Master CV import: a file (PDF, DOCX, TXT, MD, JSON) or pasted text.
+ * CV import: a file (PDF, DOCX, TXT, MD, JSON) or pasted text.
  * JSON in cv-studio or JSON Resume format is mapped directly; anything else
  * goes through the LLM parser.
  */
@@ -94,11 +94,10 @@ export async function importCv(
 
     const title =
       String(formData.get("title") ?? "").trim() ||
-      (data.basics.name ? `${data.basics.name} — master` : "Imported CV")
+      (data.basics.name || "Imported CV")
     created = await repo.createCv({
       title,
       data,
-      kind: "master",
       sourceName,
       sourceText,
     })
@@ -149,7 +148,6 @@ export async function saveCv(input: {
 const metaSchema = z.object({
   title: z.string().trim().min(1).max(200),
   note: z.string().max(2000),
-  kind: z.enum(["master", "variant"]),
 })
 
 export async function updateCvMeta(
@@ -166,12 +164,28 @@ export async function updateCvMeta(
   return { ok: true }
 }
 
-export async function duplicateCv(
-  id: string,
-  options: { asVariant: boolean; title?: string },
-) {
-  const copy = await repo.duplicateCv(id, options)
+export async function duplicateCv(id: string) {
+  const copy = await repo.duplicateCv(id)
   if (!copy) throw new Error("CV not found")
+  redirect(`/cv/${copy.id}`)
+}
+
+const tailorSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  target: z.string().trim().min(1, "Say which job this CV is for").max(2000),
+})
+
+/** New CV tailored for a job, copied from `id`; opens it in the editor */
+export async function tailorCv(
+  id: string,
+  input: z.input<typeof tailorSchema>,
+): Promise<ActionResult> {
+  const parsed = tailorSchema.safeParse(input)
+  if (!parsed.success) {
+    return { ok: false, error: z.prettifyError(parsed.error) }
+  }
+  const copy = await repo.tailorCv(id, parsed.data)
+  if (!copy) return { ok: false, error: "CV not found" }
   redirect(`/cv/${copy.id}`)
 }
 

@@ -33,12 +33,12 @@ export function ImportCvDialog({ llmConfigured }: { llmConfigured: boolean }) {
     <Dialog>
       <DialogTrigger asChild>
         <Button variant="outline">
-          <UploadIcon /> Import master CV
+          <UploadIcon /> Import CV
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Import master CV</DialogTitle>
+          <DialogTitle>Import CV</DialogTitle>
           <DialogDescription>
             PDF, DOCX and text are parsed into sections by an LLM, keeping your
             wording. JSON (cv-studio export or JSON Resume) is imported as is.
@@ -93,7 +93,7 @@ export function ImportCvDialog({ llmConfigured }: { llmConfigured: boolean }) {
             />
           </Field>
           <Field label="Title (optional)" htmlFor="import-title">
-            <Input id="import-title" name="title" placeholder="Name — master" />
+            <Input id="import-title" name="title" placeholder="Defaults to the name in the CV" />
           </Field>
           {state?.error && (
             <p className="text-sm text-destructive" role="alert">

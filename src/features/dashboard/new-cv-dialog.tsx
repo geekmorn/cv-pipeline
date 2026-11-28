@@ -47,7 +47,7 @@ export function NewCvDialog() {
             <Input
               id="new-title"
               name="title"
-              placeholder="e.g. Backend — master"
+              placeholder="e.g. Backend Engineer"
               autoFocus
             />
           </Field>

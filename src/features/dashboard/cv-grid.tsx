@@ -9,11 +9,12 @@ import {
   Trash2Icon,
 } from "lucide-react"
 import Link from "next/link"
-import { useMemo, useState, useTransition } from "react"
+import { useState, useTransition } from "react"
 import { toast } from "sonner"
 
 import { CvThumbnail } from "@/features/cv-thumbnail"
 import { downloadExport } from "@/features/download"
+import { TailorDialog } from "@/features/tailor-dialog"
 import { cn } from "@/lib/cn"
 import { deleteCv, duplicateCv } from "@/server/cv/actions"
 import type { CvSummary } from "@/server/cv/repository"
@@ -28,14 +29,6 @@ import {
   DropdownMenuTrigger,
 } from "@/ui/dropdown-menu"
 
-const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "master", label: "Master" },
-  { id: "variant", label: "Variants" },
-] as const
-
-type Filter = (typeof FILTERS)[number]["id"]
-
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -43,61 +36,73 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 })
 
-export function CvGrid({ cvs }: { cvs: CvSummary[] }) {
-  const [filter, setFilter] = useState<Filter>("all")
-  const titles = useMemo(
-    () => new Map(cvs.map((cv) => [cv.id, cv.title])),
-    [cvs],
-  )
-  const visible = cvs.filter((cv) => filter === "all" || cv.kind === filter)
+type Group = { base: CvSummary; tailored: CvSummary[] }
 
+/**
+ * Base CVs with their tailored CVs. `cvs` comes newest first, so groups are
+ * ordered by their most recently edited CV. A tailored CV whose base was
+ * deleted cannot happen (the link is cleared), but would show as a base.
+ */
+function groupCvs(cvs: CvSummary[]): Group[] {
+  const ids = new Set(cvs.map((cv) => cv.id))
+  const groups = new Map<string, Group>()
+  for (const cv of cvs) {
+    if (cv.parentId && ids.has(cv.parentId)) continue
+    groups.set(cv.id, { base: cv, tailored: [] })
+  }
+  const order: string[] = []
+  for (const cv of cvs) {
+    const baseId = cv.parentId && ids.has(cv.parentId) ? cv.parentId : cv.id
+    if (!order.includes(baseId)) order.push(baseId)
+    if (baseId !== cv.id) groups.get(baseId)?.tailored.push(cv)
+  }
+  return order.flatMap((id) => groups.get(id) ?? [])
+}
+
+export function CvGrid({ cvs }: { cvs: CvSummary[] }) {
   if (cvs.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-16 text-center">
         <FileTextIcon className="size-8 text-muted-foreground" />
         <p className="font-medium">No CVs yet</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Import your master CV (PDF, DOCX, text or JSON) to have it parsed into
+          Import your CV (PDF, DOCX, text or JSON) to have it parsed into
           sections, or start a blank one.
         </p>
       </div>
     )
   }
 
+  // One grid: each base CV is followed by its tailored CVs
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex gap-1">
-        {FILTERS.map((item) => (
-          <Button
-            key={item.id}
-            size="sm"
-            variant={filter === item.id ? "secondary" : "ghost"}
-            onClick={() => setFilter(item.id)}
-          >
-            {item.label}
-            <span className="text-muted-foreground">
-              {item.id === "all"
-                ? cvs.length
-                : cvs.filter((cv) => cv.kind === item.id).length}
-            </span>
-          </Button>
-        ))}
-      </div>
-      <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5">
-        {visible.map((cv) => (
-          <CvCard
-            key={cv.id}
-            cv={cv}
-            parentTitle={cv.parentId ? titles.get(cv.parentId) : undefined}
-          />
-        ))}
-      </ul>
-    </div>
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-5">
+      {groupCvs(cvs).flatMap(({ base, tailored }) => [
+        <CvCard
+          key={base.id}
+          cv={base}
+          baseTitle={base.title}
+          tailoredCount={tailored.length}
+        />,
+        ...tailored.map((cv) => (
+          <CvCard key={cv.id} cv={cv} baseTitle={base.title} />
+        )),
+      ])}
+    </ul>
   )
 }
 
-function CvCard({ cv, parentTitle }: { cv: CvSummary; parentTitle?: string }) {
+function CvCard({
+  cv,
+  baseTitle,
+  tailoredCount = 0,
+}: {
+  cv: CvSummary
+  baseTitle: string
+  tailoredCount?: number
+}) {
   const [pending, startTransition] = useTransition()
+  const [tailoring, setTailoring] = useState(false)
+  const isTailored = cv.parentId !== null
 
   const run = (action: () => Promise<unknown>) =>
     startTransition(async () => {
@@ -136,23 +141,24 @@ function CvCard({ cv, parentTitle }: { cv: CvSummary; parentTitle?: string }) {
           >
             {cv.title}
           </Link>
+          {isTailored && cv.note && (
+            <p className="mt-0.5 line-clamp-2 text-xs">{cv.note}</p>
+          )}
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <Badge variant={cv.kind === "master" ? "default" : "secondary"}>
-              {cv.kind}
-            </Badge>
+            {isTailored && <Badge variant="secondary">Tailored</Badge>}
             <span>{TEMPLATES[cv.design.template].name}</span>
             <span>·</span>
             <time dateTime={cv.updatedAt.toISOString()}>
               {dateFormat.format(cv.updatedAt)}
             </time>
           </div>
-          {parentTitle && (
+          {isTailored && (
             <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
               <GitBranchIcon className="mr-1 inline size-3" />
-              {parentTitle}
+              from {baseTitle}
             </p>
           )}
-          {cv.note && (
+          {!isTailored && cv.note && (
             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
               {cv.note}
             </p>
@@ -170,23 +176,10 @@ function CvCard({ cv, parentTitle }: { cv: CvSummary; parentTitle?: string }) {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onSelect={() =>
-                run(() =>
-                  duplicateCv(cv.id, {
-                    asVariant: true,
-                    title: `${cv.title} — variant`,
-                  }),
-                )
-              }
-            >
-              <GitBranchIcon /> New variant
+            <DropdownMenuItem onSelect={() => setTailoring(true)}>
+              <GitBranchIcon /> Tailor for a job…
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() =>
-                run(() => duplicateCv(cv.id, { asVariant: false }))
-              }
-            >
+            <DropdownMenuItem onSelect={() => run(() => duplicateCv(cv.id))}>
               <CopyIcon /> Duplicate
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -198,7 +191,14 @@ function CvCard({ cv, parentTitle }: { cv: CvSummary; parentTitle?: string }) {
             <DropdownMenuItem
               variant="destructive"
               onSelect={() => {
-                if (confirm(`Delete "${cv.title}"? This cannot be undone.`)) {
+                const orphans = tailoredCount
+                  ? ` Its ${tailoredCount} tailored ${tailoredCount === 1 ? "version stays and becomes a base CV" : "versions stay and become base CVs"}.`
+                  : ""
+                if (
+                  confirm(
+                    `Delete "${cv.title}"? This cannot be undone.${orphans}`,
+                  )
+                ) {
                   run(() => deleteCv(cv.id))
                 }
               }}
@@ -208,6 +208,12 @@ function CvCard({ cv, parentTitle }: { cv: CvSummary; parentTitle?: string }) {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      <TailorDialog
+        source={cv}
+        baseTitle={baseTitle}
+        open={tailoring}
+        onOpenChange={setTailoring}
+      />
     </li>
   )
 }

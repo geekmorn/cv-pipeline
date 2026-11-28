@@ -14,8 +14,7 @@ export default async function DashboardPage() {
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Your CVs</h1>
           <p className="text-sm text-muted-foreground">
-            Start from scratch or import a master CV, then branch variants for
-            each role.
+            Keep a base CV, then tailor a copy for each job you apply to.
           </p>
         </div>
         <div className="flex gap-2">

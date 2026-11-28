@@ -2,8 +2,8 @@
 
 Create, import and tailor CVs, then download them as PDF.
 
-- **From scratch or from a master CV.** Upload a PDF, DOCX, TXT/MD or JSON. Text is parsed into sections by an LLM that keeps your wording; JSON (a CV Studio export or [JSON Resume](https://jsonresume.org/schema)) maps directly without an LLM.
-- **Any number of CVs.** Each is independent. "New variant" copies a CV and remembers where it came from, so one master can feed a variant per role.
+- **From scratch or from your existing CV.** Upload a PDF, DOCX, TXT/MD or JSON. Text is parsed into sections by an LLM that keeps your wording; JSON (a CV Studio export or [JSON Resume](https://jsonresume.org/schema)) maps directly without an LLM.
+- **A base CV, tailored per job.** "Tailor for a job" copies a CV, asks which job it is for, and groups the copy under its base CV. Copies are independent: nothing is synced.
 - **Editor** with live preview, autosave, undo/redo, section reorder/hide/rename, and `**bold**` emphasis (⌘B).
 - **Templates:** Classic (one column, the safest for ATS), Modern (accent color plus a side column), Compact (dense, headings in a gutter). Accent color, font, size, spacing, A4/Letter.
 - **Export:** PDF (headless Chromium, text layer stays selectable), Markdown, JSON (re-importable). Browser print is the fallback.
@@ -59,7 +59,7 @@ src/
 
 ### How the pieces fit
 
-`CvDocument` holds the content and `CvDesign` the look. Both are stored as JSON columns on a `cvs` row, and every CV is a row. A variant is a copy with `kind = "variant"` and `parentId` set. After the copy, the two CVs don't share anything.
+`CvDocument` holds the content and `CvDesign` the look. Both are stored as JSON columns on a `cvs` row, and every CV is a row. A tailored CV is a copy with `parentId` set to its base CV (always a base, so groups are one level deep) and `note` holding the target job. After the copy, the two CVs don't share anything.
 
 Import pipeline: file → text (unpdf / mammoth) → either a deterministic JSON mapping, or `generateText` with `Output.object` using a strict extraction schema (every key required, nullable instead of optional) → normalized into `CvDocument` with ids. The extracted text is stored, so a CV can be re-parsed later from the Source tab.
 

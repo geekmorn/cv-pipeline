@@ -21,9 +21,11 @@ function createDb() {
 
 type Db = ReturnType<typeof createDb>
 
-// One client per process; survives dev HMR
+// One client per process; survives dev HMR. Keyed by the schema module, so an
+// edit to schema.ts (re-evaluated by HMR) re-creates the client with the new
+// schema and runs any new migration instead of querying dropped columns.
 const globalForDb = globalThis as unknown as {
-  cvStudioDb?: Promise<Db>
+  cvStudioDbEntry?: { schema: typeof schema; db: Promise<Db> }
 }
 
 async function init(): Promise<Db> {
@@ -35,6 +37,10 @@ async function init(): Promise<Db> {
 }
 
 export function getDb(): Promise<Db> {
-  globalForDb.cvStudioDb ??= init()
-  return globalForDb.cvStudioDb
+  const cached = globalForDb.cvStudioDbEntry
+  if (cached?.schema === schema) return cached.db
+  void cached?.db.then((stale) => stale.$client.close()).catch(() => {})
+  const db = init()
+  globalForDb.cvStudioDbEntry = { schema, db }
+  return db
 }

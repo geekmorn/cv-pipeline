@@ -11,11 +11,11 @@ import {
   newId,
 } from "@/domain/cv"
 import { getDb } from "@/server/db/client"
-import { type CvKind, type CvRow, cvs } from "@/server/db/schema"
+import { type CvRow, cvs } from "@/server/db/schema"
 
 export type CvSummary = Pick<
   CvRow,
-  "id" | "title" | "kind" | "parentId" | "note" | "sourceName" | "updatedAt"
+  "id" | "title" | "parentId" | "note" | "sourceName" | "updatedAt"
 > & {
   data: CvDocument
   design: CvDesign
@@ -36,7 +36,6 @@ export async function listCvs(): Promise<CvSummary[]> {
   return rows.map(hydrate).map((row) => ({
     id: row.id,
     title: row.title,
-    kind: row.kind,
     parentId: row.parentId,
     note: row.note,
     sourceName: row.sourceName,
@@ -56,7 +55,6 @@ export async function createCv(input: {
   title: string
   data: CvDocument
   design?: CvDesign
-  kind?: CvKind
   parentId?: string | null
   note?: string
   sourceName?: string | null
@@ -68,7 +66,6 @@ export async function createCv(input: {
     .values({
       id: newId(),
       title: input.title,
-      kind: input.kind ?? "master",
       parentId: input.parentId ?? null,
       note: input.note ?? "",
       data: cvDocumentSchema.parse(input.data),
@@ -83,7 +80,7 @@ export async function createCv(input: {
 
 export async function updateCv(
   id: string,
-  patch: Partial<Pick<CvRow, "title" | "note" | "kind" | "data" | "design">>,
+  patch: Partial<Pick<CvRow, "title" | "note" | "data" | "design">>,
 ): Promise<CvRow | undefined> {
   const db = await getDb()
   const values = {
@@ -100,19 +97,35 @@ export async function updateCv(
   return row
 }
 
-export async function duplicateCv(
+/** A copy at the same level: a base stays a base, a tailored CV keeps its base */
+export async function duplicateCv(id: string): Promise<CvRow | undefined> {
+  const source = await getCv(id)
+  if (!source) return undefined
+  return createCv({
+    title: `${source.title} (copy)`,
+    data: structuredClone(source.data),
+    design: structuredClone(source.design),
+    parentId: source.parentId,
+    note: source.note,
+  })
+}
+
+/**
+ * A copy of `id` tailored for a job. It hangs off the base CV even when made
+ * from another tailored CV, so tailored CVs are always one level deep.
+ */
+export async function tailorCv(
   id: string,
-  options: { title?: string; asVariant?: boolean } = {},
+  input: { title: string; target: string },
 ): Promise<CvRow | undefined> {
   const source = await getCv(id)
   if (!source) return undefined
   return createCv({
-    title: options.title ?? `${source.title} (copy)`,
+    title: input.title,
     data: structuredClone(source.data),
     design: structuredClone(source.design),
-    kind: options.asVariant ? "variant" : source.kind,
-    parentId: options.asVariant ? source.id : source.parentId,
-    note: options.asVariant ? "" : source.note,
+    parentId: source.parentId ?? source.id,
+    note: input.target,
   })
 }
 
