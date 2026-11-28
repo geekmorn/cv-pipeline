@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 
+import { PAGE_MARGIN_MM } from "@/domain/cv"
 import { getCv } from "@/server/cv/repository"
 import { CvRender } from "@/templates/templates"
 
@@ -20,8 +21,10 @@ export default async function PrintPage({
   const cv = await getCv(id)
   if (!cv) notFound()
 
-  const pageCss = `@page { size: ${cv.design.paper}; margin: 14mm 16mm; }
-html, body { background: #fff; }`
+  // color-scheme: the app theme defaults to dark, and Chromium paints the
+  // @page margin area with the dark canvas color unless the scheme is light
+  const pageCss = `@page { size: ${cv.design.paper}; margin: ${PAGE_MARGIN_MM.y}mm ${PAGE_MARGIN_MM.x}mm; }
+html, body { background: #fff; color-scheme: light !important; }`
 
   return (
     <>

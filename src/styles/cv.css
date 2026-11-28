@@ -284,23 +284,25 @@
   line-height: 1.4;
 }
 
-/* Editor preview: pages are stacked on a canvas */
+/*
+ * Editor preview, paged: the paper becomes a multi-column box the size of a
+ * page's printable area. Overflow columns are the next pages; Chromium breaks
+ * columns with the same fragmentation as print, so breaks match the PDF.
+ * preview.tsx shows each column as its own sheet.
+ */
+.cv-paper[data-paged] {
+  width: var(--cv-content-width);
+  height: var(--cv-content-height);
+  min-height: 0;
+  padding: 0;
+  column-count: 1;
+  column-gap: var(--cv-column-gap);
+  column-fill: auto;
+}
 .cv-preview-page {
   box-shadow:
     0 1px 3px rgb(0 0 0 / 0.12),
     0 8px 24px rgb(0 0 0 / 0.08);
-}
-.cv-page-breaks {
-  pointer-events: none;
-  position: absolute;
-  inset: 0;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent calc(var(--cv-page-height) - 1px),
-    rgb(239 68 68 / 0.45) calc(var(--cv-page-height) - 1px),
-    rgb(239 68 68 / 0.45) var(--cv-page-height)
-  );
 }
 
 /* Print / PDF: page margins come from @page, so the paper drops its own */
@@ -308,6 +310,7 @@
   html,
   body {
     background: #fff !important;
+    color-scheme: light !important;
   }
   .cv-paper {
     width: auto;

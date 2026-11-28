@@ -107,7 +107,16 @@ export const TEMPLATES: Record<
  * The paper: design settings become CSS variables, the template fills it.
  * Used by the editor preview and by /print (PDF), so both look the same.
  */
-export function CvRender({ cv, design }: TemplateProps) {
+export function CvRender({
+  cv,
+  design,
+  paged,
+  style: extraStyle,
+}: TemplateProps & {
+  /** Lay the paper out as page-sized columns (editor preview) */
+  paged?: boolean
+  style?: CSSProperties
+}) {
   // Rendered as an element, never called: each template has its own hooks/memo cache
   const Template = TEMPLATES[design.template].render
   const style = {
@@ -115,11 +124,13 @@ export function CvRender({ cv, design }: TemplateProps) {
     "--cv-font": CV_FONTS[design.font].css,
     "--cv-font-size": `${design.fontSize}pt`,
     "--cv-spacing": design.spacing,
+    ...extraStyle,
   } as CSSProperties
   return (
     <div
       className={`cv-paper cv-${design.template}`}
       data-paper={design.paper}
+      data-paged={paged || undefined}
       style={style}
     >
       <Template cv={cv} design={design} />

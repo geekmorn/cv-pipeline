@@ -21,6 +21,13 @@ export const designSchema = z.object({
   showStack: z.boolean().default(true),
 })
 
+/** Paper size and print margins in mm: shared by /print (@page) and the paged preview */
+export const PAPER_MM = {
+  A4: { width: 210, height: 297 },
+  Letter: { width: 215.9, height: 279.4 },
+} as const
+export const PAGE_MARGIN_MM = { x: 16, y: 14 } as const
+
 export type CvDesign = z.infer<typeof designSchema>
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 export type FontId = (typeof FONT_IDS)[number]
