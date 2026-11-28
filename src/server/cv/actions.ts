@@ -34,6 +34,7 @@ export async function createBlankCv(formData: FormData) {
     title,
     data: fromExample ? sampleCv() : emptyCv(),
   })
+  revalidatePath("/")
   redirect(`/cv/${cv.id}`)
 }
 
@@ -105,6 +106,7 @@ export async function importCv(
     console.error("CV import failed", error)
     return { error: errorMessage(error) }
   }
+  revalidatePath("/")
   redirect(`/cv/${created.id}`)
 }
 
@@ -167,6 +169,8 @@ export async function updateCvMeta(
 export async function duplicateCv(id: string) {
   const copy = await repo.duplicateCv(id)
   if (!copy) throw new Error("CV not found")
+  // The dashboard lists every CV: drop its cached render before leaving
+  revalidatePath("/")
   redirect(`/cv/${copy.id}`)
 }
 
@@ -186,6 +190,8 @@ export async function tailorCv(
   }
   const copy = await repo.tailorCv(id, parsed.data)
   if (!copy) return { ok: false, error: "CV not found" }
+  // The dashboard lists every CV: drop its cached render before leaving
+  revalidatePath("/")
   redirect(`/cv/${copy.id}`)
 }
 

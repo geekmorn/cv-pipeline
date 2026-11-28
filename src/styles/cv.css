@@ -284,6 +284,144 @@
   line-height: 1.4;
 }
 
+/* Executive: monochrome, centered, fine rules. Accent is not used */
+.cv-executive {
+  --cv-rule: #9ca3af;
+}
+.cv-executive .cv-header {
+  padding-bottom: calc(var(--cv-gap) * 0.8);
+  border-bottom: 3px double var(--cv-ink);
+}
+.cv-executive .cv-name {
+  font-size: 1.95em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cv-executive .cv-headline {
+  margin-top: 0.35em;
+  font-size: 0.95em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cv-executive .cv-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  color: var(--cv-ink);
+  border: none;
+  padding: 0;
+  font-size: 0.88em;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+.cv-executive .cv-section__title::before,
+.cv-executive .cv-section__title::after {
+  content: "";
+  flex: 1;
+  border-top: 0.75px solid var(--cv-rule);
+}
+.cv-executive .cv-entry__title {
+  font-weight: 600;
+}
+.cv-executive .cv-bullets {
+  list-style: "–  ";
+}
+
+/* Corporate: name left, contacts right, headings on a tinted band */
+.cv-corporate .cv-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 2em;
+  align-items: end;
+  padding-bottom: calc(var(--cv-gap) * 0.7);
+  border-bottom: 1.5px solid var(--cv-accent);
+}
+.cv-corporate .cv-name {
+  grid-column: 1;
+  font-size: 2em;
+  color: var(--cv-accent);
+}
+.cv-corporate .cv-headline {
+  grid-column: 1;
+}
+.cv-corporate .cv-contacts {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
+  margin: 0;
+  text-align: right;
+}
+.cv-corporate .cv-contacts__row {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.cv-corporate .cv-contacts__sep {
+  display: none;
+}
+.cv-corporate .cv-section__title {
+  padding: 0.3em 0.6em;
+  border: none;
+  border-left: 3px solid var(--cv-accent);
+  background: color-mix(in srgb, var(--cv-accent) 9%, #fff);
+  color: var(--cv-ink);
+  font-size: 0.9em;
+}
+.cv-corporate .cv-entry__title {
+  color: var(--cv-accent);
+}
+
+/* Chronicle: dates in a left column, everything else in the second column */
+.cv-chronicle {
+  --cv-date-col: 31mm;
+  --cv-date-gap: 5mm;
+}
+.cv-chronicle .cv-header {
+  padding-bottom: calc(var(--cv-gap) * 0.8);
+  border-bottom: 1px solid var(--cv-ink);
+}
+.cv-chronicle .cv-name {
+  font-size: 2em;
+}
+.cv-chronicle .cv-section__title {
+  color: var(--cv-ink);
+  border-bottom-color: var(--cv-ink);
+  border-bottom-width: 0.75px;
+  font-size: 0.88em;
+  letter-spacing: 0.12em;
+}
+.cv-chronicle .cv-section__title::first-letter {
+  color: var(--cv-accent);
+}
+.cv-chronicle .cv-section__body {
+  padding-left: calc(var(--cv-date-col) + var(--cv-date-gap));
+}
+.cv-chronicle .cv-entry {
+  display: grid;
+  grid-template-columns: var(--cv-date-col) minmax(0, 1fr);
+  column-gap: var(--cv-date-gap);
+  margin-left: calc(-1 * (var(--cv-date-col) + var(--cv-date-gap)));
+}
+/* Head's children join the entry grid: dates go left, the rest stays right */
+.cv-chronicle .cv-entry__head {
+  display: contents;
+}
+.cv-chronicle .cv-entry > *,
+.cv-chronicle .cv-entry__main {
+  grid-column: 2;
+}
+.cv-chronicle .cv-entry__aside {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  text-align: left;
+  font-size: 0.92em;
+  color: var(--cv-muted);
+}
+.cv-chronicle .cv-entry__meta {
+  color: var(--cv-ink);
+  font-weight: 500;
+}
+
 /*
  * Editor preview, paged: the paper becomes a multi-column box the size of a
  * page's printable area. Overflow columns are the next pages; Chromium breaks

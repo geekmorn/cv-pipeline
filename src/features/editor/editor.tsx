@@ -42,6 +42,7 @@ import { ContentPanel } from "./content-panel"
 import { DesignPanel } from "./design-panel"
 import { Preview } from "./preview"
 import { SourcePanel } from "./source-panel"
+import { SplitPane } from "./split-pane"
 import { type SaveStatus, useCvEditor } from "./use-cv-editor"
 
 export type EditorCv = {
@@ -94,39 +95,39 @@ export function Editor({
   return (
     <div className="flex h-[calc(100svh-3rem)] flex-col">
       <Toolbar cv={cv} status={editor.status} editor={editor} />
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(26rem,1fr)_minmax(0,1.1fr)]">
-        <div className="flex min-h-0 flex-col border-r">
-          <nav className="flex shrink-0 gap-1 border-b px-3 py-2">
-            {tabs.map((item) => (
-              <Button
-                key={item.id}
-                size="sm"
-                variant={tab === item.id ? "secondary" : "ghost"}
-                onClick={() => setTab(item.id)}
-              >
-                {item.label}
-              </Button>
-            ))}
-          </nav>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            {tab === "content" && <ContentPanel editor={editor} />}
-            {tab === "design" && <DesignPanel editor={editor} />}
-            {tab === "source" && cv.sourceText && (
-              <SourcePanel
-                id={cv.id}
-                sourceName={cv.sourceName}
-                sourceText={cv.sourceText}
-                llmConfigured={llmConfigured}
-                onBeforeReparse={editor.flush}
-                onReparsed={editor.replaceData}
-              />
-            )}
-          </div>
-        </div>
-        <div className="hidden min-h-0 lg:block">
-          <Preview doc={editor.doc} />
-        </div>
-      </div>
+      <SplitPane
+        left={
+          <>
+            <nav className="flex shrink-0 gap-1 border-b px-3 py-2">
+              {tabs.map((item) => (
+                <Button
+                  key={item.id}
+                  size="sm"
+                  variant={tab === item.id ? "secondary" : "ghost"}
+                  onClick={() => setTab(item.id)}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </nav>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              {tab === "content" && <ContentPanel editor={editor} />}
+              {tab === "design" && <DesignPanel editor={editor} />}
+              {tab === "source" && cv.sourceText && (
+                <SourcePanel
+                  id={cv.id}
+                  sourceName={cv.sourceName}
+                  sourceText={cv.sourceText}
+                  llmConfigured={llmConfigured}
+                  onBeforeReparse={editor.flush}
+                  onReparsed={editor.replaceData}
+                />
+              )}
+            </div>
+          </>
+        }
+        right={<Preview doc={editor.doc} />}
+      />
     </div>
   )
 }

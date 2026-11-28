@@ -61,7 +61,9 @@ export function Preview({ doc }: { doc: EditorDoc }) {
     const measure = () => {
       const stridePx = strideMm * MM_TO_PX
       const gapPx = COLUMN_GAP_MM * MM_TO_PX
-      setPages(Math.max(1, Math.round((paperEl.scrollWidth + gapPx) / stridePx)))
+      setPages(
+        Math.max(1, Math.round((paperEl.scrollWidth + gapPx) / stridePx)),
+      )
     }
     const frame = requestAnimationFrame(measure)
     const mutations = new MutationObserver(measure)

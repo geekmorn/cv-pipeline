@@ -2,7 +2,14 @@ import { z } from "zod"
 
 /** How a CV looks: kept apart from content so one CV can switch templates */
 
-export const TEMPLATE_IDS = ["classic", "modern", "compact"] as const
+export const TEMPLATE_IDS = [
+  "classic",
+  "modern",
+  "compact",
+  "executive",
+  "corporate",
+  "chronicle",
+] as const
 export const FONT_IDS = ["inter", "roboto", "source-serif", "ibm-plex"] as const
 
 export const designSchema = z.object({

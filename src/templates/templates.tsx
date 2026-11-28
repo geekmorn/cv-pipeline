@@ -78,6 +78,36 @@ function Compact({ cv, design }: TemplateProps) {
   )
 }
 
+/** Monochrome, centered: letter-spaced name, double rule, centered headings */
+function Executive({ cv, design }: TemplateProps) {
+  return (
+    <>
+      <Header cv={cv} centered />
+      <Sections cv={cv} design={design} keys={visibleSections(cv)} />
+    </>
+  )
+}
+
+/** Name left, contacts right; headings on a tinted band */
+function Corporate({ cv, design }: TemplateProps) {
+  return (
+    <>
+      <Header cv={cv} />
+      <Sections cv={cv} design={design} keys={visibleSections(cv)} />
+    </>
+  )
+}
+
+/** Dates in their own left column; content aligned in the second column */
+function Chronicle({ cv, design }: TemplateProps) {
+  return (
+    <>
+      <Header cv={cv} />
+      <Sections cv={cv} design={design} keys={visibleSections(cv)} />
+    </>
+  )
+}
+
 export const TEMPLATES: Record<
   TemplateId,
   {
@@ -100,6 +130,21 @@ export const TEMPLATES: Record<
     name: "Compact",
     description: "Dense layout with headings in a gutter. Fits more on a page.",
     render: Compact,
+  },
+  executive: {
+    name: "Executive",
+    description: "Monochrome and centered, with fine rules. For senior roles.",
+    render: Executive,
+  },
+  corporate: {
+    name: "Corporate",
+    description: "Contacts on the right, headings on a tinted band.",
+    render: Corporate,
+  },
+  chronicle: {
+    name: "Chronicle",
+    description: "Dates in a left column, so the timeline reads at a glance.",
+    render: Chronicle,
   },
 }
 
