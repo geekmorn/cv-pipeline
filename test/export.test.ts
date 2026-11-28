@@ -1,0 +1,24 @@
+import { expect, test } from "bun:test"
+
+import { cvDocumentSchema, sampleCv } from "@/domain/cv"
+import { toMarkdown } from "@/server/export/markdown"
+
+test("markdown export", () => {
+  const md = toMarkdown(sampleCv())
+  expect(md).toStartWith("# Alex Example\n")
+  expect(md).toContain("## Experience")
+  expect(md).toContain("### Senior Backend Engineer — Acme Logistics")
+  expect(md).toContain("_Feb 2022 – Present · Remote_")
+  expect(md).toContain("- **Languages:** TypeScript")
+})
+
+test("markdown skips hidden and empty sections, uses custom titles", () => {
+  const cv = cvDocumentSchema.parse({
+    ...sampleCv(),
+    layout: { hidden: ["projects"], titles: { experience: "Work history" } },
+  })
+  const md = toMarkdown(cv)
+  expect(md).not.toContain("## Projects")
+  expect(md).not.toContain("## Certifications")
+  expect(md).toContain("## Work history")
+})

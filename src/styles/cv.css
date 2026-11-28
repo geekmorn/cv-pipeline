@@ -1,0 +1,317 @@
+/*
+ * CV paper + templates. Everything is in `em` of --cv-font-size so the
+ * font-size setting scales the whole page; --cv-spacing scales the rhythm.
+ * Colors are fixed (paper is always white), independent of the app theme.
+ */
+
+.cv-paper {
+  --cv-gap: calc(var(--cv-spacing, 1) * 1em);
+  --cv-ink: #111827;
+  --cv-muted: #4b5563;
+  --cv-rule: #d1d5db;
+  --cv-page-width: 210mm;
+  --cv-page-height: 297mm;
+  --cv-margin-x: 16mm;
+  --cv-margin-y: 14mm;
+
+  box-sizing: border-box;
+  width: var(--cv-page-width);
+  min-height: var(--cv-page-height);
+  padding: var(--cv-margin-y) var(--cv-margin-x);
+  background: #fff;
+  color: var(--cv-ink);
+  font-family: var(--cv-font);
+  font-size: var(--cv-font-size, 10.5pt);
+  line-height: 1.42;
+  text-rendering: optimizeLegibility;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.cv-paper[data-paper="Letter"] {
+  --cv-page-width: 215.9mm;
+  --cv-page-height: 279.4mm;
+}
+.cv-paper *,
+.cv-paper *::before,
+.cv-paper *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+.cv-paper a {
+  color: inherit;
+  text-decoration: none;
+}
+.cv-paper strong {
+  font-weight: 650;
+}
+
+/* Header */
+.cv-header {
+  margin-bottom: calc(var(--cv-gap) * 1.2);
+}
+.cv-header[data-centered] {
+  text-align: center;
+}
+.cv-name {
+  font-size: 2.1em;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.cv-headline {
+  margin-top: 0.2em;
+  font-size: 1.15em;
+  color: var(--cv-muted);
+}
+.cv-contacts {
+  margin-top: 0.55em;
+  font-size: 0.92em;
+  color: var(--cv-muted);
+}
+.cv-contacts__row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cv-contacts__row + .cv-contacts__row {
+  margin-top: 0.15em;
+}
+.cv-header[data-centered] .cv-contacts__row {
+  justify-content: center;
+}
+.cv-contacts__item {
+  white-space: nowrap;
+}
+.cv-contacts__sep {
+  margin: 0 0.5em;
+  color: #9ca3af;
+}
+
+/* Sections */
+.cv-section {
+  margin-top: calc(var(--cv-gap) * 1.1);
+}
+.cv-section__title {
+  font-size: 0.95em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cv-accent);
+  padding-bottom: 0.25em;
+  margin-bottom: calc(var(--cv-gap) * 0.6);
+  border-bottom: 1px solid var(--cv-rule);
+  break-after: avoid;
+}
+.cv-entry {
+  break-inside: avoid;
+}
+.cv-entry + .cv-entry {
+  margin-top: calc(var(--cv-gap) * 0.85);
+}
+.cv-entry__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  break-after: avoid;
+}
+.cv-entry__title {
+  font-size: 1.03em;
+  font-weight: 650;
+}
+.cv-entry__subtitle {
+  font-style: italic;
+}
+.cv-entry__aside {
+  flex-shrink: 0;
+  text-align: right;
+}
+.cv-entry__meta {
+  font-variant-numeric: tabular-nums;
+}
+.cv-entry__submeta {
+  color: var(--cv-muted);
+  font-size: 0.92em;
+}
+.cv-entry__text,
+.cv-summary {
+  margin-top: 0.3em;
+}
+.cv-summary + .cv-summary {
+  margin-top: 0.5em;
+}
+.cv-bullets {
+  margin-top: 0.35em;
+  padding-left: 1.15em !important;
+  list-style: disc;
+}
+.cv-bullets li {
+  padding-left: 0.2em !important;
+}
+.cv-bullets li + li {
+  margin-top: 0.18em;
+}
+.cv-bullets li::marker {
+  color: var(--cv-muted);
+}
+.cv-stack {
+  margin-top: 0.3em;
+  font-size: 0.9em;
+  color: var(--cv-muted);
+}
+.cv-skills__group {
+  display: flex;
+  gap: 0.4em;
+}
+.cv-skills__group + .cv-skills__group {
+  margin-top: 0.2em;
+}
+.cv-skills dt {
+  font-weight: 650;
+  white-space: nowrap;
+}
+.cv-skills dt::after {
+  content: ":";
+}
+.cv-list {
+  list-style: none;
+}
+.cv-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+}
+.cv-list li + li {
+  margin-top: 0.2em;
+}
+.cv-list__detail {
+  color: var(--cv-muted);
+  text-align: right;
+}
+
+/* Classic: uppercase name, accent rules */
+.cv-classic .cv-name {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 1.9em;
+}
+.cv-classic .cv-section__title {
+  color: var(--cv-ink);
+  border-bottom: 1.5px solid var(--cv-accent);
+}
+
+/* Modern: accent name, two columns */
+.cv-modern .cv-header {
+  padding-bottom: calc(var(--cv-gap) * 0.9);
+  border-bottom: 3px solid var(--cv-accent);
+}
+.cv-modern .cv-name {
+  color: var(--cv-accent);
+  font-size: 2.3em;
+}
+.cv-modern .cv-section__title {
+  border-bottom: none;
+  padding-bottom: 0;
+  letter-spacing: 0.1em;
+}
+.cv-modern .cv-entry__title {
+  color: var(--cv-ink);
+}
+.cv-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32%;
+  gap: 7mm;
+}
+.cv-columns__side {
+  font-size: 0.95em;
+}
+.cv-columns__side .cv-skills__group {
+  display: block;
+}
+.cv-columns__side .cv-skills__group + .cv-skills__group {
+  margin-top: 0.5em;
+}
+.cv-columns__side .cv-skills dt::after {
+  content: none;
+}
+.cv-columns__side .cv-entry__head {
+  flex-direction: column;
+  gap: 0.1em;
+}
+.cv-columns__side .cv-entry__aside {
+  text-align: left;
+}
+.cv-columns__side .cv-list li {
+  flex-direction: column;
+  gap: 0;
+}
+.cv-columns__side .cv-list__detail {
+  text-align: left;
+}
+
+/* Compact: headings in a gutter, tighter rhythm */
+.cv-compact {
+  --cv-gap: calc(var(--cv-spacing, 1) * 0.8em);
+  line-height: 1.35;
+}
+.cv-compact .cv-header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 1em;
+  align-items: baseline;
+  padding-bottom: calc(var(--cv-gap) * 0.8);
+  border-bottom: 2px solid var(--cv-accent);
+}
+.cv-compact .cv-name {
+  font-size: 1.75em;
+}
+.cv-compact .cv-headline {
+  margin: 0;
+}
+.cv-compact .cv-contacts {
+  grid-column: 1 / -1;
+  margin-top: 0.3em;
+}
+.cv-compact .cv-section {
+  display: grid;
+  grid-template-columns: 27mm minmax(0, 1fr);
+  column-gap: 5mm;
+}
+.cv-compact .cv-section__title {
+  border: none;
+  margin: 0;
+  padding-top: 0.1em;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+/* Editor preview: pages are stacked on a canvas */
+.cv-preview-page {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.12),
+    0 8px 24px rgb(0 0 0 / 0.08);
+}
+.cv-page-breaks {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--cv-page-height) - 1px),
+    rgb(239 68 68 / 0.45) calc(var(--cv-page-height) - 1px),
+    rgb(239 68 68 / 0.45) var(--cv-page-height)
+  );
+}
+
+/* Print / PDF: page margins come from @page, so the paper drops its own */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  .cv-paper {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+  }
+}
