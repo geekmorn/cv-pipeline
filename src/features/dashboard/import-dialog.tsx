@@ -96,7 +96,7 @@ export function ImportCvDialog({ llmConfigured }: { llmConfigured: boolean }) {
             <Input
               id="import-title"
               name="title"
-              placeholder="Defaults to the name in the CV"
+              placeholder="Defaults to the job title in the CV"
             />
           </Field>
           {state?.error && (

@@ -97,7 +97,9 @@ export async function importCv(
 
     const title =
       String(formData.get("title") ?? "").trim() ||
-      data.basics.name ||
+      data.basics.headline.trim() ||
+      data.experience[0]?.role.trim() ||
+      data.basics.name.trim() ||
       "Imported CV"
     created = await repo.createCv({
       title,
