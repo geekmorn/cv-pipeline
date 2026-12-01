@@ -164,7 +164,7 @@ function Experience({ cv, design }: SectionProps) {
           <EntryHead
             title={item.company || item.role}
             subtitle={item.company ? item.role : undefined}
-            meta={formatPeriod(item.start, item.end)}
+            meta={formatPeriod(item.start, item.end, cv.locale)}
             submeta={item.location}
           />
           {item.description && (
@@ -214,7 +214,7 @@ function Education({ cv }: SectionProps) {
           <EntryHead
             title={item.institution}
             subtitle={[item.degree, item.field].filter(Boolean).join(", ")}
-            meta={formatPeriod(item.start, item.end)}
+            meta={formatPeriod(item.start, item.end, cv.locale)}
             submeta={item.location}
           />
           {item.details && (
@@ -270,7 +270,7 @@ function Certifications({ cv }: SectionProps) {
               {item.url ? <Link href={item.url}>{item.name}</Link> : item.name}
             </span>
             <span className="cv-list__detail">
-              {[item.issuer, formatPartialDate(item.date)]
+              {[item.issuer, formatPartialDate(item.date, cv.locale)]
                 .filter(Boolean)
                 .join(" · ")}
             </span>

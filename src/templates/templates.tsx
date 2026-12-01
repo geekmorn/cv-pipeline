@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react"
 
 import {
+  CV_LABELS,
   type CvDesign,
   type CvDocument,
   type SectionKey,
@@ -16,7 +17,9 @@ export type TemplateProps = { cv: CvDocument; design: CvDesign }
 function Header({ cv, centered }: { cv: CvDocument; centered?: boolean }) {
   return (
     <header className="cv-header" data-centered={centered || undefined}>
-      <h1 className="cv-name">{cv.basics.name || "Your Name"}</h1>
+      <h1 className="cv-name">
+        {cv.basics.name || CV_LABELS[cv.locale].namePlaceholder}
+      </h1>
       {cv.basics.headline && (
         <p className="cv-headline">{cv.basics.headline}</p>
       )}
@@ -174,6 +177,7 @@ export function CvRender({
   return (
     <div
       className={`cv-paper cv-${design.template}`}
+      lang={cv.locale}
       data-paper={design.paper}
       data-paged={paged || undefined}
       style={style}

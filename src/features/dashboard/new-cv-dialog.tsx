@@ -3,6 +3,7 @@
 import { PlusIcon } from "lucide-react"
 import { useFormStatus } from "react-dom"
 
+import { CV_LOCALES, LOCALE_NAMES } from "@/domain/cv"
 import { createBlankCv } from "@/server/cv/actions"
 import { Button } from "@/ui/button"
 import {
@@ -14,7 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/ui/dialog"
-import { Input } from "@/ui/input"
+import { Input, Select } from "@/ui/input"
 import { Field } from "@/ui/label"
 
 function SubmitButton() {
@@ -50,6 +51,15 @@ export function NewCvDialog() {
               placeholder="e.g. Backend Engineer"
               autoFocus
             />
+          </Field>
+          <Field label="CV language" htmlFor="new-locale">
+            <Select id="new-locale" name="locale" defaultValue="en">
+              {CV_LOCALES.map((locale) => (
+                <option key={locale} value={locale}>
+                  {LOCALE_NAMES[locale]}
+                </option>
+              ))}
+            </Select>
           </Field>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="example" className="size-4" />

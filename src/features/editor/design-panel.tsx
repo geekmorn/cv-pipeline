@@ -22,7 +22,10 @@ export function DesignPanel({ editor }: { editor: CvEditor }) {
   const { design, data } = editor.doc
   const set = editor.updateDesign
   // Thumbnails show this CV when it has content, the example otherwise
-  const previewData = data.experience.length || data.summary ? data : sampleCv()
+  const previewData =
+    data.experience.length || data.summary
+      ? data
+      : { ...sampleCv(), locale: data.locale }
 
   return (
     <div className="flex flex-col gap-6">

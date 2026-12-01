@@ -93,7 +93,11 @@ export function ImportCvDialog({ llmConfigured }: { llmConfigured: boolean }) {
             />
           </Field>
           <Field label="Title (optional)" htmlFor="import-title">
-            <Input id="import-title" name="title" placeholder="Defaults to the name in the CV" />
+            <Input
+              id="import-title"
+              name="title"
+              placeholder="Defaults to the name in the CV"
+            />
           </Field>
           {state?.error && (
             <p className="text-sm text-destructive" role="alert">

@@ -7,6 +7,7 @@ import {
   parseDateInput,
   parseRichText,
   sampleCv,
+  sectionTitle,
   visibleSections,
   withProtocol,
 } from "@/domain/cv"
@@ -20,6 +21,8 @@ describe("parseDateInput", () => {
     ["03/2021", "2021-03"],
     ["Mar 2021", "2021-03"],
     ["september 2019", "2019-09"],
+    ["paź 2020", "2020-10"],
+    ["styczeń 2020", "2020-01"],
   ])("%p → %p", (input, expected) => {
     expect(parseDateInput(input)).toBe(expected)
   })
@@ -35,6 +38,11 @@ describe("formatPeriod", () => {
     expect(formatPeriod("2014", "2018")).toBe("2014 – 2018")
     expect(formatPeriod("2014", "")).toBe("2014")
     expect(formatPeriod("", "")).toBe("")
+  })
+
+  test("polish", () => {
+    expect(formatPeriod("2022-02", null, "pl")).toBe("02.2022 – obecnie")
+    expect(formatPeriod("2014", "2018-09", "pl")).toBe("2014 – 09.2018")
   })
 })
 
@@ -61,6 +69,7 @@ describe("schema", () => {
     expect(cv.basics.name).toBe("")
     expect(cv.experience).toEqual([])
     expect(cv.layout.order).toEqual([])
+    expect(cv.locale).toBe("en")
     expect(emptyCv("X").basics.name).toBe("X")
   })
 
@@ -80,6 +89,16 @@ describe("schema", () => {
     expect(keys).not.toContain("summary")
     expect(keys).toHaveLength(6)
   })
+})
+
+test("sectionTitle follows the CV language, custom titles win", () => {
+  const cv = cvDocumentSchema.parse({
+    locale: "pl",
+    layout: { titles: { skills: "Stack" } },
+  })
+  expect(sectionTitle(cv, "experience")).toBe("Doświadczenie zawodowe")
+  expect(sectionTitle(cv, "skills")).toBe("Stack")
+  expect(sectionTitle({ ...cv, locale: "en" }, "experience")).toBe("Experience")
 })
 
 test("withProtocol", () => {

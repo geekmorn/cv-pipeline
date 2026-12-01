@@ -71,6 +71,7 @@ describe("importJson", () => {
 
 test("LLM extraction maps to a valid document", () => {
   const extraction: Extraction = {
+    locale: "pl",
     basics: {
       name: " Jane ",
       headline: null,
@@ -106,4 +107,5 @@ test("LLM extraction maps to a valid document", () => {
   expect(cv.experience[0]!.end).toBeNull()
   expect(cv.experience[0]!.bullets).toHaveLength(1)
   expect(cv.basics.links[0]!.id).toBeTruthy()
+  expect(cv.locale).toBe("pl")
 })

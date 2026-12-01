@@ -1,6 +1,7 @@
 export * from "./dates"
 export * from "./design"
 export * from "./factory"
+export * from "./locale"
 export * from "./rich-text"
 export * from "./schema"
 export * from "./urls"

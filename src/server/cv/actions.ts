@@ -10,6 +10,7 @@ import {
   cvDocumentSchema,
   designSchema,
   emptyCv,
+  localeSchema,
   sampleCv,
 } from "@/domain/cv"
 import { extractSource } from "@/server/import/extract-text"
@@ -30,9 +31,10 @@ function errorMessage(error: unknown): string {
 export async function createBlankCv(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim() || "Untitled CV"
   const fromExample = formData.get("example") === "on"
+  const locale = localeSchema.catch("en").parse(formData.get("locale"))
   const cv = await repo.createCv({
     title,
-    data: fromExample ? sampleCv() : emptyCv(),
+    data: { ...(fromExample ? sampleCv() : emptyCv()), locale },
   })
   revalidatePath("/")
   redirect(`/cv/${cv.id}`)
@@ -95,7 +97,8 @@ export async function importCv(
 
     const title =
       String(formData.get("title") ?? "").trim() ||
-      (data.basics.name || "Imported CV")
+      data.basics.name ||
+      "Imported CV"
     created = await repo.createCv({
       title,
       data,

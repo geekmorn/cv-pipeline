@@ -1,4 +1,5 @@
 import {
+  CV_LABELS,
   type CvDocument,
   formatPartialDate,
   formatPeriod,
@@ -10,7 +11,9 @@ import {
 
 /** GitHub-flavored Markdown; `**bold**` markers pass through unchanged */
 export function toMarkdown(cv: CvDocument): string {
-  const { basics } = cv
+  const { basics, locale } = cv
+  const stack = (items: string[]) =>
+    items.length ? `${CV_LABELS[locale].stack}: ${items.join(", ")}` : ""
   const out: string[] = []
   out.push(`# ${basics.name || "Untitled"}`)
   if (basics.headline) out.push(`**${basics.headline}**`)
@@ -38,11 +41,11 @@ export function toMarkdown(cv: CvDocument): string {
             `### ${[item.role, item.company].filter(Boolean).join(" — ")}`,
           )
           out.push(
-            `_${[formatPeriod(item.start, item.end), item.location].filter(Boolean).join(" · ")}_`,
+            `_${[formatPeriod(item.start, item.end, locale), item.location].filter(Boolean).join(" · ")}_`,
           )
           if (item.description) out.push(item.description)
           if (item.bullets.length) out.push(bullets(item.bullets))
-          if (item.stack.length) out.push(`Stack: ${item.stack.join(", ")}`)
+          out.push(stack(item.stack))
         }
         break
       case "projects":
@@ -52,7 +55,7 @@ export function toMarkdown(cv: CvDocument): string {
           )
           if (item.description) out.push(item.description)
           if (item.bullets.length) out.push(bullets(item.bullets))
-          if (item.stack.length) out.push(`Stack: ${item.stack.join(", ")}`)
+          out.push(stack(item.stack))
         }
         break
       case "education":
@@ -61,7 +64,7 @@ export function toMarkdown(cv: CvDocument): string {
           out.push(
             [
               [item.degree, item.field].filter(Boolean).join(", "),
-              formatPeriod(item.start, item.end),
+              formatPeriod(item.start, item.end, locale),
             ]
               .filter(Boolean)
               .join(" · "),
@@ -96,7 +99,7 @@ export function toMarkdown(cv: CvDocument): string {
           cv.certifications
             .map(
               (item) =>
-                `- ${[item.name, item.issuer, formatPartialDate(item.date)].filter(Boolean).join(" · ")}`,
+                `- ${[item.name, item.issuer, formatPartialDate(item.date, locale)].filter(Boolean).join(" · ")}`,
             )
             .join("\n"),
         )

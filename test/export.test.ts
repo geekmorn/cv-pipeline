@@ -22,3 +22,10 @@ test("markdown skips hidden and empty sections, uses custom titles", () => {
   expect(md).not.toContain("## Certifications")
   expect(md).toContain("## Work history")
 })
+
+test("markdown in polish", () => {
+  const md = toMarkdown({ ...sampleCv(), locale: "pl" })
+  expect(md).toContain("## Doświadczenie zawodowe")
+  expect(md).toContain("_02.2022 – obecnie · Remote_")
+  expect(md).toContain("Technologie: Node.js")
+})

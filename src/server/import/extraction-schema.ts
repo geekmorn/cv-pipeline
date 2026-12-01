@@ -1,6 +1,7 @@
 import { z } from "zod"
 
 import {
+  CV_LOCALES,
   type CvDocument,
   cvDocumentSchema,
   newBullet,
@@ -17,6 +18,9 @@ import { toPartialDate } from "./json-import"
 const s = z.string().nullable()
 
 export const extractionSchema = z.object({
+  locale: z
+    .enum([...CV_LOCALES, "other"])
+    .describe("Language the CV is written in"),
   basics: z.object({
     name: s,
     headline: s,
@@ -74,6 +78,7 @@ const v = (value: string | null | undefined) => value?.trim() ?? ""
 export function toCvDocument(extraction: Extraction): CvDocument {
   const { basics } = extraction
   return cvDocumentSchema.parse({
+    locale: extraction.locale === "other" ? "en" : extraction.locale,
     basics: {
       name: v(basics.name),
       headline: v(basics.headline),

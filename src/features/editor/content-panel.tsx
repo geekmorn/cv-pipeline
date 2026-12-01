@@ -12,8 +12,12 @@ import {
 import type { ReactNode } from "react"
 
 import {
+  CV_LABELS,
+  CV_LOCALES,
   type CvDocument,
+  type CvLocale,
   formatPeriod,
+  LOCALE_NAMES,
   newCertification,
   newEducation,
   newExperience,
@@ -22,12 +26,11 @@ import {
   newProject,
   newSkillGroup,
   SECTION_KEYS,
-  SECTION_TITLES,
   type SectionKey,
 } from "@/domain/cv"
 import { cn } from "@/lib/cn"
 import { Button } from "@/ui/button"
-import { Input } from "@/ui/input"
+import { Input, Select } from "@/ui/input"
 import { Field } from "@/ui/label"
 
 import {
@@ -143,7 +146,7 @@ function SectionCard({
           aria-label="Section title"
           className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-foreground"
           value={data.layout.titles[sectionKey] ?? ""}
-          placeholder={SECTION_TITLES[sectionKey]}
+          placeholder={CV_LABELS[data.locale].sections[sectionKey]}
           onChange={(event) =>
             update((draft) => {
               const value = event.target.value
@@ -234,7 +237,28 @@ function BasicsCard({ data, update }: SectionProps) {
         draft.basics[key] = event.target.value
       })
   return (
-    <Panel title={<h2 className="text-sm font-semibold">Personal details</h2>}>
+    <Panel
+      title={<h2 className="text-sm font-semibold">Personal details</h2>}
+      actions={
+        <Select
+          aria-label="CV language"
+          title="Language of headings and dates in the CV"
+          className="h-7 w-auto py-0 text-xs"
+          value={data.locale}
+          onChange={(event) =>
+            update((draft) => {
+              draft.locale = event.target.value as CvLocale
+            })
+          }
+        >
+          {CV_LOCALES.map((locale) => (
+            <option key={locale} value={locale}>
+              {LOCALE_NAMES[locale]}
+            </option>
+          ))}
+        </Select>
+      }
+    >
       <Grid>
         <Field label="Full name">
           <Input
@@ -379,12 +403,14 @@ function PeriodFields({
   onStart,
   onEnd,
   allowPresent = true,
+  locale,
 }: {
   start: string
   end: string | null
   onStart: (value: string) => void
   onEnd: (value: string | null) => void
   allowPresent?: boolean
+  locale: CvLocale
 }) {
   return (
     <Grid className="grid-cols-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
@@ -393,7 +419,7 @@ function PeriodFields({
       </Field>
       <Field label="End">
         {end === null ? (
-          <Input value="Present" disabled />
+          <Input value={CV_LABELS[locale].present} disabled />
         ) : (
           <DateInput value={end} onChange={onEnd} />
         )}
@@ -421,7 +447,7 @@ function ExperienceEditor({ data, update }: SectionProps) {
         <ItemCard
           key={item.id}
           title={[item.role, item.company].filter(Boolean).join(" · ")}
-          subtitle={formatPeriod(item.start, item.end)}
+          subtitle={formatPeriod(item.start, item.end, data.locale)}
           index={index}
           count={data.experience.length}
           defaultOpen={!item.company && !item.role}
@@ -449,6 +475,7 @@ function ExperienceEditor({ data, update }: SectionProps) {
           <PeriodFields
             start={item.start}
             end={item.end}
+            locale={data.locale}
             onStart={(v) => list.edit(index, (d) => void (d.start = v))}
             onEnd={(v) => list.edit(index, (d) => void (d.end = v))}
           />
@@ -610,6 +637,7 @@ function EducationEditor({ data, update }: SectionProps) {
           <PeriodFields
             start={item.start}
             end={item.end}
+            locale={data.locale}
             onStart={(v) => list.edit(index, (d) => void (d.start = v))}
             onEnd={(v) => list.edit(index, (d) => void (d.end = v))}
           />

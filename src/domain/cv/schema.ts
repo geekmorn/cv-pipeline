@@ -1,5 +1,7 @@
 import { z } from "zod"
 
+import { CV_LABELS, localeSchema } from "./locale"
+
 /**
  * The CV document: content only, no layout. Every template renders this shape,
  * every importer produces it, every exporter reads it.
@@ -103,18 +105,10 @@ export const SECTION_KEYS = [
 
 export const sectionKeySchema = z.enum(SECTION_KEYS)
 
-export const SECTION_TITLES: Record<SectionKey, string> = {
-  summary: "Summary",
-  experience: "Experience",
-  projects: "Projects",
-  education: "Education",
-  skills: "Skills",
-  certifications: "Certifications",
-  languages: "Languages",
-}
-
 export const cvDocumentSchema = z.object({
   version: z.literal(1).default(1),
+  /** Language the CV is written in: picks headings, "Present", date format */
+  locale: localeSchema.default("en"),
   basics: basicsSchema.prefault({}),
   summary: text,
   experience: list(experienceSchema),
@@ -155,7 +149,7 @@ export function visibleSections(cv: CvDocument): SectionKey[] {
 }
 
 export function sectionTitle(cv: CvDocument, key: SectionKey): string {
-  return cv.layout.titles[key]?.trim() || SECTION_TITLES[key]
+  return cv.layout.titles[key]?.trim() || CV_LABELS[cv.locale].sections[key]
 }
 
 /** True when a section has nothing to print */
