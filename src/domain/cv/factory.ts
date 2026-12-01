@@ -3,6 +3,8 @@ import { nanoid } from "nanoid"
 import {
   type CvBullet,
   type CvCertification,
+  type CvCustomEntry,
+  type CvCustomSection,
   type CvDocument,
   cvDocumentSchema,
   type CvEducation,
@@ -72,6 +74,24 @@ export const newCertification = (): CvCertification => ({
   issuer: "",
   date: "",
   url: "",
+})
+
+export const newCustomSection = (title = ""): CvCustomSection => ({
+  id: `custom-${newId()}`,
+  title,
+  text: "",
+  entries: [],
+})
+
+export const newCustomEntry = (): CvCustomEntry => ({
+  id: newId(),
+  title: "",
+  subtitle: "",
+  location: "",
+  start: "",
+  end: "",
+  description: "",
+  bullets: [],
 })
 
 /** A filled-in example, used for "start from example" and template previews */

@@ -93,6 +93,26 @@ export const certificationSchema = z.object({
   url: text,
 })
 
+/** A user-defined section: free text and/or generic entries */
+export const customEntrySchema = z.object({
+  id,
+  title: text,
+  subtitle: text,
+  location: text,
+  start: partialDate,
+  end: partialDate.nullable().default(""),
+  description: text,
+  bullets: list(bulletSchema),
+})
+
+export const customSectionSchema = z.object({
+  /** Starts with "custom-", so it never clashes with a built-in key */
+  id,
+  title: text,
+  text,
+  entries: list(customEntrySchema),
+})
+
 export const SECTION_KEYS = [
   "summary",
   "experience",
@@ -117,11 +137,15 @@ export const cvDocumentSchema = z.object({
   skills: list(skillGroupSchema),
   certifications: list(certificationSchema),
   languages: list(languageSchema),
+  custom: list(customSectionSchema),
   layout: z
     .object({
-      /** Render order; sections missing here are appended in default order */
-      order: list(sectionKeySchema),
-      hidden: list(sectionKeySchema),
+      /**
+       * Render order of section ids (built-in keys and custom section ids);
+       * sections missing here are appended in default order
+       */
+      order: list(z.string()),
+      hidden: list(z.string()),
       /** Per-section heading overrides, e.g. "Work history" */
       titles: z.partialRecord(sectionKeySchema, z.string()).default({}),
     })
@@ -138,22 +162,50 @@ export type CvSkillGroup = z.infer<typeof skillGroupSchema>
 export type CvProject = z.infer<typeof projectSchema>
 export type CvLanguage = z.infer<typeof languageSchema>
 export type CvCertification = z.infer<typeof certificationSchema>
+export type CvCustomEntry = z.infer<typeof customEntrySchema>
+export type CvCustomSection = z.infer<typeof customSectionSchema>
 export type SectionKey = z.infer<typeof sectionKeySchema>
+/** A built-in section key or a custom section id */
+export type SectionId = string
 
-/** Visible sections in render order */
-export function visibleSections(cv: CvDocument): SectionKey[] {
-  const order = [
-    ...new Set([...cv.layout.order, ...SECTION_KEYS]),
-  ] as SectionKey[]
-  return order.filter((key) => !cv.layout.hidden.includes(key))
+export function isBuiltinSection(id: SectionId): id is SectionKey {
+  return (SECTION_KEYS as readonly string[]).includes(id)
 }
 
-export function sectionTitle(cv: CvDocument, key: SectionKey): string {
-  return cv.layout.titles[key]?.trim() || CV_LABELS[cv.locale].sections[key]
+export function findCustomSection(
+  cv: CvDocument,
+  id: SectionId,
+): CvCustomSection | undefined {
+  return cv.custom.find((section) => section.id === id)
+}
+
+/** Every section in render order, hidden ones included */
+export function sectionOrder(cv: CvDocument): SectionId[] {
+  const existing = new Set<SectionId>([
+    ...SECTION_KEYS,
+    ...cv.custom.map((section) => section.id),
+  ])
+  return [...new Set([...cv.layout.order, ...existing])].filter((id) =>
+    existing.has(id),
+  )
+}
+
+/** Visible sections in render order */
+export function visibleSections(cv: CvDocument): SectionId[] {
+  return sectionOrder(cv).filter((id) => !cv.layout.hidden.includes(id))
+}
+
+export function sectionTitle(cv: CvDocument, id: SectionId): string {
+  if (isBuiltinSection(id)) {
+    return cv.layout.titles[id]?.trim() || CV_LABELS[cv.locale].sections[id]
+  }
+  return findCustomSection(cv, id)?.title.trim() ?? ""
 }
 
 /** True when a section has nothing to print */
-export function isSectionEmpty(cv: CvDocument, key: SectionKey): boolean {
-  if (key === "summary") return cv.summary.trim() === ""
-  return cv[key].length === 0
+export function isSectionEmpty(cv: CvDocument, id: SectionId): boolean {
+  if (id === "summary") return cv.summary.trim() === ""
+  if (isBuiltinSection(id)) return cv[id].length === 0
+  const section = findCustomSection(cv, id)
+  return !section || (section.text.trim() === "" && !section.entries.length)
 }

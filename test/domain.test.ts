@@ -4,6 +4,7 @@ import {
   cvDocumentSchema,
   emptyCv,
   formatPeriod,
+  isSectionEmpty,
   parseDateInput,
   parseRichText,
   sampleCv,
@@ -105,4 +106,35 @@ test("withProtocol", () => {
   expect(withProtocol("github.com/x")).toBe("https://github.com/x")
   expect(withProtocol("a@b.co")).toBe("mailto:a@b.co")
   expect(withProtocol("https://x.dev")).toBe("https://x.dev")
+})
+
+describe("custom sections", () => {
+  const cv = cvDocumentSchema.parse({
+    custom: [
+      {
+        id: "custom-a",
+        title: "Volunteering",
+        entries: [{ id: "e1", title: "Mentor", start: "2020" }],
+      },
+      { id: "custom-b", title: "Empty" },
+    ],
+    layout: {
+      order: ["custom-a", "summary", "custom-gone"],
+      hidden: ["skills"],
+    },
+  })
+
+  test("join the order, unknown ids are dropped, new ones go last", () => {
+    const keys = visibleSections(cv)
+    expect(keys.slice(0, 2)).toEqual(["custom-a", "summary"])
+    expect(keys.at(-1)).toBe("custom-b")
+    expect(keys).not.toContain("custom-gone")
+    expect(keys).not.toContain("skills")
+  })
+
+  test("title and emptiness", () => {
+    expect(sectionTitle(cv, "custom-a")).toBe("Volunteering")
+    expect(isSectionEmpty(cv, "custom-a")).toBe(false)
+    expect(isSectionEmpty(cv, "custom-b")).toBe(true)
+  })
 })

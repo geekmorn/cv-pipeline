@@ -1,12 +1,16 @@
 import type { ReactNode } from "react"
 
 import {
+  type CvCustomSection,
   type CvDesign,
   type CvDocument,
   displayUrl,
+  findCustomSection,
   formatPartialDate,
   formatPeriod,
+  isBuiltinSection,
   isSectionEmpty,
+  type SectionId,
   type SectionKey,
   sectionTitle,
   withProtocol,
@@ -84,12 +88,14 @@ function Section({
   children,
 }: {
   cv: CvDocument
-  id: SectionKey
+  id: SectionId
   children: ReactNode
 }) {
+  const title = sectionTitle(cv, id)
+  const modifier = isBuiltinSection(id) ? id : "custom"
   return (
-    <section className={`cv-section cv-section--${id}`}>
-      <h2 className="cv-section__title">{sectionTitle(cv, id)}</h2>
+    <section className={`cv-section cv-section--${modifier}`}>
+      {title && <h2 className="cv-section__title">{title}</h2>}
       <div className="cv-section__body">{children}</div>
     </section>
   )
@@ -144,14 +150,7 @@ function EntryHead({
 function Summary({ cv }: SectionProps) {
   return (
     <Section cv={cv} id="summary">
-      {cv.summary
-        .split(/\n{2,}/)
-        .filter((p) => p.trim())
-        .map((paragraph, index) => (
-          <p key={index} className="cv-summary">
-            <RichText text={paragraph.trim()} />
-          </p>
-        ))}
+      <Paragraphs text={cv.summary} className="cv-summary" />
     </Section>
   )
 }
@@ -281,6 +280,47 @@ function Certifications({ cv }: SectionProps) {
   )
 }
 
+function Paragraphs({ text, className }: { text: string; className: string }) {
+  return text
+    .split(/\n{2,}/)
+    .filter((p) => p.trim())
+    .map((paragraph, index) => (
+      <p key={index} className={className}>
+        <RichText text={paragraph.trim()} />
+      </p>
+    ))
+}
+
+function CustomSection({
+  cv,
+  section,
+}: {
+  cv: CvDocument
+  section: CvCustomSection
+}) {
+  return (
+    <Section cv={cv} id={section.id}>
+      <Paragraphs text={section.text} className="cv-summary" />
+      {section.entries.map((item) => (
+        <article key={item.id} className="cv-entry">
+          <EntryHead
+            title={item.title}
+            subtitle={item.subtitle}
+            meta={formatPeriod(item.start, item.end, cv.locale)}
+            submeta={item.location}
+          />
+          {item.description && (
+            <p className="cv-entry__text">
+              <RichText text={item.description} />
+            </p>
+          )}
+          <Bullets items={item.bullets} />
+        </article>
+      ))}
+    </Section>
+  )
+}
+
 const SECTION_COMPONENTS: Record<
   SectionKey,
   (props: SectionProps) => ReactNode
@@ -298,10 +338,14 @@ export function Sections({
   cv,
   design,
   keys,
-}: SectionProps & { keys: SectionKey[] }) {
+}: SectionProps & { keys: SectionId[] }) {
   return keys
     .filter((key) => !isSectionEmpty(cv, key))
     .map((key) => {
+      if (!isBuiltinSection(key)) {
+        const section = findCustomSection(cv, key)
+        return section && <CustomSection key={key} cv={cv} section={section} />
+      }
       const Component = SECTION_COMPONENTS[key]
       return <Component key={key} cv={cv} design={design} />
     })

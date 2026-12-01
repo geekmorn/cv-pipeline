@@ -1,6 +1,7 @@
 import {
   CV_LABELS,
   type CvDocument,
+  findCustomSection,
   formatPartialDate,
   formatPeriod,
   isSectionEmpty,
@@ -30,7 +31,8 @@ export function toMarkdown(cv: CvDocument): string {
 
   for (const key of visibleSections(cv)) {
     if (isSectionEmpty(cv, key)) continue
-    out.push(`## ${sectionTitle(cv, key)}`)
+    const title = sectionTitle(cv, key)
+    if (title) out.push(`## ${title}`)
     switch (key) {
       case "summary":
         out.push(cv.summary.trim())
@@ -104,6 +106,22 @@ export function toMarkdown(cv: CvDocument): string {
             .join("\n"),
         )
         break
+      default: {
+        const section = findCustomSection(cv, key)
+        if (!section) break
+        out.push(section.text.trim())
+        for (const item of section.entries) {
+          const heading = [item.title, item.subtitle].filter(Boolean)
+          if (heading.length) out.push(`### ${heading.join(" — ")}`)
+          const meta = [
+            formatPeriod(item.start, item.end, locale),
+            item.location,
+          ].filter(Boolean)
+          if (meta.length) out.push(`_${meta.join(" · ")}_`)
+          if (item.description) out.push(item.description)
+          if (item.bullets.length) out.push(bullets(item.bullets))
+        }
+      }
     }
   }
   return `${out.filter(Boolean).join("\n\n")}\n`

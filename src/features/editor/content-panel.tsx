@@ -17,16 +17,19 @@ import {
   type CvDocument,
   type CvLocale,
   formatPeriod,
+  isBuiltinSection,
   LOCALE_NAMES,
   newCertification,
+  newCustomEntry,
+  newCustomSection,
   newEducation,
   newExperience,
   newLanguage,
   newLink,
   newProject,
   newSkillGroup,
-  SECTION_KEYS,
-  type SectionKey,
+  type SectionId,
+  sectionOrder,
 } from "@/domain/cv"
 import { cn } from "@/lib/cn"
 import { Button } from "@/ui/button"
@@ -53,23 +56,19 @@ function moveInArray<T>(items: T[], index: number, delta: number) {
   items.splice(target, 0, item!)
 }
 
-export function fullOrder(data: CvDocument): SectionKey[] {
-  return [...new Set([...data.layout.order, ...SECTION_KEYS])] as SectionKey[]
-}
-
 export function ContentPanel({ editor }: { editor: CvEditor }) {
   const { data } = editor.doc
   const update = editor.updateData
-  const order = fullOrder(data)
+  const order = sectionOrder(data)
 
-  const moveSection = (key: SectionKey, delta: number) =>
+  const moveSection = (key: SectionId, delta: number) =>
     update((draft) => {
-      const next = fullOrder(draft as CvDocument)
+      const next = sectionOrder(draft as CvDocument)
       moveInArray(next, next.indexOf(key), delta)
       draft.layout.order = next
     })
 
-  const toggleSection = (key: SectionKey) =>
+  const toggleSection = (key: SectionId) =>
     update((draft) => {
       const hidden = draft.layout.hidden
       const at = hidden.indexOf(key)
@@ -94,6 +93,14 @@ export function ContentPanel({ editor }: { editor: CvEditor }) {
           <SectionBody sectionKey={key} data={data} update={update} />
         </SectionCard>
       ))}
+      <AddButton
+        label="Section"
+        onClick={() =>
+          update((draft) => {
+            draft.custom.push(newCustomSection())
+          })
+        }
+      />
     </div>
   )
 }
@@ -130,7 +137,7 @@ function SectionCard({
   onToggle,
   children,
 }: SectionProps & {
-  sectionKey: SectionKey
+  sectionKey: SectionId
   isFirst: boolean
   isLast: boolean
   onMove: (delta: number) => void
@@ -138,26 +145,74 @@ function SectionCard({
   children: ReactNode
 }) {
   const hidden = data.layout.hidden.includes(sectionKey)
+  const builtin = isBuiltinSection(sectionKey)
+  const customIndex = data.custom.findIndex((s) => s.id === sectionKey)
+  const titleClass =
+    "w-full bg-transparent text-sm font-semibold outline-none placeholder:text-foreground"
+
+  const removeSection = () =>
+    update((draft) => {
+      draft.custom.splice(customIndex, 1)
+      const { layout } = draft
+      layout.order = layout.order.filter((id) => id !== sectionKey)
+      layout.hidden = layout.hidden.filter((id) => id !== sectionKey)
+    })
+
   return (
     <Panel
       muted={hidden}
       title={
-        <input
-          aria-label="Section title"
-          className="w-full bg-transparent text-sm font-semibold outline-none placeholder:text-foreground"
-          value={data.layout.titles[sectionKey] ?? ""}
-          placeholder={CV_LABELS[data.locale].sections[sectionKey]}
-          onChange={(event) =>
-            update((draft) => {
-              const value = event.target.value
-              if (value) draft.layout.titles[sectionKey] = value
-              else delete draft.layout.titles[sectionKey]
-            })
-          }
-        />
+        builtin ? (
+          <input
+            aria-label="Section title"
+            className={titleClass}
+            value={data.layout.titles[sectionKey] ?? ""}
+            placeholder={CV_LABELS[data.locale].sections[sectionKey]}
+            onChange={(event) =>
+              update((draft) => {
+                const value = event.target.value
+                if (value) draft.layout.titles[sectionKey] = value
+                else delete draft.layout.titles[sectionKey]
+              })
+            }
+          />
+        ) : (
+          <input
+            aria-label="Section title"
+            className={cn(titleClass, "placeholder:text-muted-foreground")}
+            value={data.custom[customIndex]?.title ?? ""}
+            placeholder="Section title, e.g. Volunteering"
+            onChange={(event) =>
+              update((draft) => {
+                draft.custom[customIndex]!.title = event.target.value
+              })
+            }
+          />
+        )
       }
       actions={
         <div className="flex">
+          {!builtin && (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Delete section"
+              title="Delete section"
+              onClick={() => {
+                const section = data.custom[customIndex]
+                const isEmpty =
+                  !section?.text.trim() && !section?.entries.length
+                if (
+                  isEmpty ||
+                  confirm(`Delete section "${section?.title || "Untitled"}"?`)
+                ) {
+                  removeSection()
+                }
+              }}
+            >
+              <Trash2Icon />
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="icon-sm"
@@ -196,7 +251,10 @@ function SectionCard({
 function SectionBody({
   sectionKey,
   ...props
-}: SectionProps & { sectionKey: SectionKey }) {
+}: SectionProps & { sectionKey: SectionId }) {
+  if (!isBuiltinSection(sectionKey)) {
+    return <CustomSectionEditor sectionId={sectionKey} {...props} />
+  }
   switch (sectionKey) {
     case "summary":
       return <SummaryEditor {...props} />
@@ -802,6 +860,113 @@ function CertificationsEditor({ data, update }: SectionProps) {
       <AddButton
         label="Certification"
         onClick={() => list.add(newCertification())}
+      />
+    </>
+  )
+}
+
+function CustomSectionEditor({
+  sectionId,
+  data,
+  update,
+}: SectionProps & { sectionId: SectionId }) {
+  const sectionIndex = data.custom.findIndex((s) => s.id === sectionId)
+  const section = data.custom[sectionIndex]
+  if (!section) return null
+
+  type Section = Draft<CvDocument>["custom"][number]
+  const edit = (recipe: (draft: Section) => void) =>
+    update((draft) => {
+      recipe(draft.custom[sectionIndex]!)
+    })
+  const editEntry = (
+    index: number,
+    recipe: (entry: Section["entries"][number]) => void,
+  ) => edit((d) => recipe(d.entries[index]!))
+
+  return (
+    <>
+      <Field
+        label="Text (optional)"
+        hint="**bold** or ⌘B for emphasis. Blank line = new paragraph."
+      >
+        <RichTextarea
+          rows={2}
+          value={section.text}
+          onChange={(value) => edit((d) => void (d.text = value))}
+        />
+      </Field>
+      {section.entries.map((item, index) => (
+        <ItemCard
+          key={item.id}
+          title={[item.title, item.subtitle].filter(Boolean).join(" · ")}
+          subtitle={formatPeriod(item.start, item.end, data.locale)}
+          index={index}
+          count={section.entries.length}
+          defaultOpen={!item.title && !item.subtitle}
+          onMove={(delta) => edit((d) => moveInArray(d.entries, index, delta))}
+          onRemove={() => edit((d) => void d.entries.splice(index, 1))}
+        >
+          <Grid>
+            <Field label="Title">
+              <Input
+                value={item.title}
+                placeholder="e.g. Mentor"
+                onChange={(e) =>
+                  editEntry(index, (d) => void (d.title = e.target.value))
+                }
+              />
+            </Field>
+            <Field label="Subtitle">
+              <Input
+                value={item.subtitle}
+                placeholder="e.g. Code for Poland"
+                onChange={(e) =>
+                  editEntry(index, (d) => void (d.subtitle = e.target.value))
+                }
+              />
+            </Field>
+          </Grid>
+          <PeriodFields
+            start={item.start}
+            end={item.end}
+            locale={data.locale}
+            onStart={(v) => editEntry(index, (d) => void (d.start = v))}
+            onEnd={(v) => editEntry(index, (d) => void (d.end = v))}
+          />
+          <Field label="Location">
+            <Input
+              value={item.location}
+              onChange={(e) =>
+                editEntry(index, (d) => void (d.location = e.target.value))
+              }
+            />
+          </Field>
+          <Field label="Description (optional)">
+            <RichTextarea
+              rows={2}
+              value={item.description}
+              onChange={(v) =>
+                editEntry(index, (d) => void (d.description = v))
+              }
+            />
+          </Field>
+          <Field
+            label="Bullets"
+            hint="Enter: new bullet · Backspace on empty: remove · ⌥↑↓: move · ⌘B: bold"
+          >
+            <BulletsEditor
+              bullets={item.bullets}
+              onChange={(bullets) =>
+                editEntry(index, (d) => void (d.bullets = bullets))
+              }
+            />
+          </Field>
+        </ItemCard>
+      ))}
+      <AddButton
+        label="Entry"
+        onClick={() => edit((d) => void d.entries.push(newCustomEntry()))}
       />
     </>
   )

@@ -29,3 +29,24 @@ test("markdown in polish", () => {
   expect(md).toContain("_02.2022 – obecnie · Remote_")
   expect(md).toContain("Technologie: Node.js")
 })
+
+test("markdown exports custom sections in order", () => {
+  const cv = cvDocumentSchema.parse({
+    ...sampleCv(),
+    custom: [
+      {
+        id: "custom-a",
+        title: "Volunteering",
+        text: "Weekend **mentor**.",
+        entries: [
+          { id: "e1", title: "Mentor", subtitle: "Code Club", start: "2020" },
+        ],
+      },
+    ],
+    layout: { order: ["custom-a"] },
+  })
+  const md = toMarkdown(cv)
+  expect(md).toContain("## Volunteering\n\nWeekend **mentor**.")
+  expect(md).toContain("### Mentor — Code Club\n\n_2020_")
+  expect(md.indexOf("## Volunteering")).toBeLessThan(md.indexOf("## Summary"))
+})

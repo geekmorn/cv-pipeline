@@ -4,7 +4,7 @@ import {
   CV_LABELS,
   type CvDesign,
   type CvDocument,
-  type SectionKey,
+  type SectionId,
   type TemplateId,
   visibleSections,
 } from "@/domain/cv"
@@ -38,12 +38,13 @@ function Classic({ cv, design }: TemplateProps) {
   )
 }
 
-const SIDE_SECTIONS: SectionKey[] = [
+/** Custom sections stay in the main column */
+const SIDE_SECTIONS = new Set<SectionId>([
   "skills",
   "languages",
   "certifications",
   "education",
-]
+])
 
 /** Accent header + main column and a narrow side column */
 function Modern({ cv, design }: TemplateProps) {
@@ -56,14 +57,14 @@ function Modern({ cv, design }: TemplateProps) {
           <Sections
             cv={cv}
             design={design}
-            keys={keys.filter((k) => !SIDE_SECTIONS.includes(k))}
+            keys={keys.filter((k) => !SIDE_SECTIONS.has(k))}
           />
         </div>
         <aside className="cv-columns__side">
           <Sections
             cv={cv}
             design={design}
-            keys={keys.filter((k) => SIDE_SECTIONS.includes(k))}
+            keys={keys.filter((k) => SIDE_SECTIONS.has(k))}
           />
         </aside>
       </div>
