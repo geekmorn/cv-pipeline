@@ -9,7 +9,7 @@ import { fontVariables } from "@/lib/fonts"
 import { ThemeProvider } from "@/ui/theme-provider"
 
 export const metadata: Metadata = {
-  title: { default: "CV Studio", template: "%s · CV Studio" },
+  title: { default: "CV Pipeline", template: "%s · CV Pipeline" },
   description: "Create, import and tailor CVs; export them as PDF.",
 }
 
