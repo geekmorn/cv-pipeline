@@ -10,7 +10,7 @@ import {
 } from "@/domain/cv"
 import { CV_FONTS } from "@/lib/fonts"
 
-import { Contacts, Sections } from "./sections"
+import { contactRows, Contacts, Sections } from "./sections"
 
 export type TemplateProps = { cv: CvDocument; design: CvDesign }
 
@@ -112,6 +112,46 @@ function Chronicle({ cv, design }: TemplateProps) {
   )
 }
 
+/**
+ * US résumé look: "NAME · Headline" on one line, contacts on one line,
+ * bold uppercase headings without rules, italic summary, two-column skills
+ */
+function Harvard({ cv, design }: TemplateProps) {
+  const contacts = contactRows(cv).flat()
+  return (
+    <>
+      <header className="cv-header" data-centered>
+        <h1 className="cv-header__line">
+          <span className="cv-name">
+            {cv.basics.name || CV_LABELS[cv.locale].namePlaceholder}
+          </span>
+          {cv.basics.headline && (
+            <span className="cv-headline">
+              <span aria-hidden> · </span>
+              {cv.basics.headline}
+            </span>
+          )}
+        </h1>
+        {contacts.length > 0 && (
+          <p className="cv-contacts">
+            {contacts.map((item, index) => (
+              <span key={index} className="cv-contacts__item">
+                {index > 0 && (
+                  <span className="cv-contacts__sep" aria-hidden>
+                    •
+                  </span>
+                )}
+                {item}
+              </span>
+            ))}
+          </p>
+        )}
+      </header>
+      <Sections cv={cv} design={design} keys={visibleSections(cv)} />
+    </>
+  )
+}
+
 export const TEMPLATES: Record<
   TemplateId,
   {
@@ -149,6 +189,11 @@ export const TEMPLATES: Record<
     name: "Chronicle",
     description: "Dates in a left column, so the timeline reads at a glance.",
     render: Chronicle,
+  },
+  harvard: {
+    name: "Harvard",
+    description: "Bold uppercase headings, italic summary, two-column skills.",
+    render: Harvard,
   },
 }
 

@@ -9,6 +9,7 @@ export const TEMPLATE_IDS = [
   "executive",
   "corporate",
   "chronicle",
+  "harvard",
 ] as const
 export const FONT_IDS = ["inter", "roboto", "source-serif", "ibm-plex"] as const
 

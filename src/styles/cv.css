@@ -422,6 +422,173 @@
   font-weight: 500;
 }
 
+/* Harvard: one-line "NAME · Headline", bold uppercase headings, no rules */
+.cv-harvard {
+  --cv-gap: calc(var(--cv-spacing, 1) * 1em);
+  --cv-ink: #000;
+  line-height: 1.5;
+}
+/* Wider side margins than the shared @page ones (21mm in total) */
+.cv-harvard > * {
+  margin-inline: 5mm;
+}
+.cv-harvard strong {
+  font-weight: 700;
+}
+.cv-harvard .cv-header {
+  margin-bottom: 0;
+}
+.cv-harvard .cv-header__line {
+  font-size: 1.32em;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.cv-harvard .cv-name {
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+.cv-harvard .cv-headline {
+  margin: 0;
+  font-size: 1em;
+  color: var(--cv-ink);
+}
+.cv-harvard .cv-contacts {
+  margin-top: 0.1em;
+  font-size: 1em;
+  color: var(--cv-ink);
+}
+.cv-harvard .cv-contacts__sep {
+  margin: 0 0.45em;
+  color: var(--cv-ink);
+}
+.cv-harvard .cv-section {
+  margin-top: calc(var(--cv-gap) * 1.05);
+}
+.cv-harvard .cv-section__title {
+  font-size: 1.18em;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--cv-ink);
+  border: none;
+  padding: 0;
+  margin-bottom: 0.05em;
+}
+.cv-harvard .cv-section--summary .cv-summary {
+  margin-top: 0;
+  font-style: italic;
+}
+/* Entries may split across pages (head and bullets stay whole) */
+.cv-harvard .cv-entry {
+  break-inside: auto;
+}
+.cv-harvard .cv-bullets li {
+  break-inside: avoid;
+}
+.cv-harvard .cv-entry + .cv-entry {
+  margin-top: calc(var(--cv-gap) * 0.75);
+}
+/* Title, ", location", date on one row; subtitle below */
+.cv-harvard .cv-entry__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0;
+  line-height: 1.2;
+}
+.cv-harvard .cv-entry__main,
+.cv-harvard .cv-entry__aside {
+  display: contents;
+}
+.cv-harvard .cv-entry__title {
+  grid-area: 1 / 1;
+  font-size: 1em;
+  font-weight: 700;
+}
+.cv-harvard .cv-entry__submeta {
+  grid-area: 1 / 2;
+  font-size: 1em;
+  color: var(--cv-ink);
+  text-align: left;
+}
+.cv-harvard .cv-entry__submeta::before {
+  content: ", ";
+}
+.cv-harvard .cv-entry__meta {
+  grid-area: 1 / 3;
+  padding-left: 1em;
+  text-align: right;
+}
+.cv-harvard .cv-entry__subtitle {
+  grid-area: 2 / 1 / 3 / -1;
+}
+.cv-harvard .cv-section--education .cv-entry__subtitle {
+  font-style: normal;
+}
+.cv-harvard .cv-entry__text {
+  margin-top: 0.1em;
+}
+.cv-harvard .cv-bullets,
+.cv-harvard .cv-skills dd {
+  margin-top: 0;
+  padding-left: 2em !important;
+  list-style: none;
+}
+.cv-harvard .cv-bullets li,
+.cv-harvard .cv-skills__item {
+  position: relative;
+  padding-left: 0 !important;
+}
+.cv-harvard .cv-bullets li + li {
+  margin-top: 0;
+}
+.cv-harvard .cv-bullets li::before,
+.cv-harvard .cv-skills__item::before {
+  content: "•";
+  position: absolute;
+  left: -0.9em;
+}
+/* Skills: every item a bullet, two columns filled top to bottom */
+.cv-harvard .cv-skills__group {
+  display: block;
+}
+.cv-harvard .cv-skills__group + .cv-skills__group {
+  margin-top: 0.3em;
+}
+.cv-harvard .cv-skills dt::after {
+  content: none;
+}
+.cv-harvard .cv-skills dd {
+  padding-left: 0 !important;
+  columns: 2;
+  column-gap: 0;
+}
+.cv-harvard .cv-skills__item {
+  display: block;
+  margin-left: 2em;
+  break-inside: avoid;
+}
+.cv-harvard .cv-skills__sep {
+  display: none;
+}
+/* Languages: one comma-separated line, "English (Fluent)" */
+.cv-harvard .cv-list li {
+  display: inline;
+}
+.cv-harvard .cv-list li + li::before {
+  content: ", ";
+}
+.cv-harvard .cv-list__detail {
+  color: var(--cv-ink);
+}
+.cv-harvard .cv-list__detail::before {
+  content: " (";
+}
+.cv-harvard .cv-list__detail::after {
+  content: ")";
+}
+
 /*
  * Editor preview, paged: the paper becomes a multi-column box the size of a
  * page's printable area. Overflow columns are the next pages; Chromium breaks

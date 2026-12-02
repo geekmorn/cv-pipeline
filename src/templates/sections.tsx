@@ -234,7 +234,14 @@ function Skills({ cv }: SectionProps) {
         {cv.skills.map((group) => (
           <div key={group.id} className="cv-skills__group">
             {group.name && <dt>{group.name}</dt>}
-            <dd>{group.items.join(", ")}</dd>
+            <dd>
+              {group.items.map((item, index) => (
+                <span key={index} className="cv-skills__item">
+                  {index > 0 && <span className="cv-skills__sep">, </span>}
+                  {item}
+                </span>
+              ))}
+            </dd>
           </div>
         ))}
       </dl>
